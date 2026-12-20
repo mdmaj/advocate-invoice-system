@@ -1,0 +1,629 @@
+/* Invoice document styles — shared by on-screen preview and print/PDF output. */
+
+.invoice-stage {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: #dfe5ee;
+  padding: 26px 16px;
+}
+
+.invoice-paper {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #111111;
+  font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.38;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+}
+
+.invoice-paper * {
+  box-sizing: border-box;
+}
+
+.doc-sheet {
+  padding: 12mm 14mm 11mm;
+}
+
+.doc-page-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+.doc-sample {
+  margin-bottom: 9px;
+  border: 1.5px dashed #b45309;
+  background: #fffbeb;
+  color: #92400e;
+  padding: 5px 9px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.doc-footer {
+  margin-top: 16px;
+  border-top: 1px solid #9ca3af;
+  padding-top: 5px;
+  text-align: center;
+  color: #374151;
+  font-size: 9px;
+}
+
+/* ---------- Classic tax invoice ---------- */
+
+.classic-letterhead {
+  border: 1px solid #000;
+  padding: 6px 9px;
+  text-align: center;
+}
+
+.classic-adv-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.25;
+}
+
+.classic-adv-qual {
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.classic-contact {
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.doc-title {
+  margin: 8px 0 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.classic-parties {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 7px;
+}
+
+.classic-parties td {
+  border: 1px solid #000;
+  padding: 5px 7px;
+  vertical-align: top;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.party-label {
+  font-weight: 700;
+}
+
+.classic-items {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.classic-items th,
+.classic-items td {
+  border: 1px solid #000;
+  padding: 4px 6px;
+  vertical-align: top;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.classic-items th {
+  background: #f1f3f5;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.classic-items td.num,
+.classic-items th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.classic-items td.center {
+  text-align: center;
+}
+
+.classic-items tr.tax-row td {
+  font-size: 10px;
+  padding: 4px 7px;
+}
+
+.classic-items tr.grand-total td {
+  font-weight: 700;
+  font-size: 11px;
+  background: #f1f3f5;
+}
+
+.item-desc-main {
+  font-weight: 700;
+}
+
+.item-desc-line {
+  font-size: 9.5px;
+}
+
+.classic-bank {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.classic-bank td {
+  border: 1px solid #000;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.classic-bank td.bank-label {
+  width: 32%;
+  font-weight: 700;
+}
+
+.classic-bank td.bank-heading {
+  font-weight: 700;
+  background: #f1f3f5;
+}
+
+.doc-sign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.doc-sign-note {
+  max-width: 58%;
+  font-size: 9.5px;
+  line-height: 1.5;
+  color: #1f2937;
+}
+
+.doc-sign-box {
+  min-width: 185px;
+  text-align: center;
+  font-size: 10px;
+}
+
+.doc-sign-for {
+  font-weight: 700;
+}
+
+.doc-sign-space {
+  height: 34px;
+}
+
+.doc-sign-line {
+  border-top: 1px solid #000;
+  padding-top: 3px;
+  font-weight: 700;
+}
+
+.doc-sign-sub {
+  margin-top: 2px;
+  font-size: 9.5px;
+}
+
+/* ---------- Home Credit letter ---------- */
+
+.hc-letterhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  border-bottom: 2px solid #111;
+  padding-bottom: 8px;
+}
+
+.hc-adv-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.hc-date {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  padding-top: 2px;
+}
+
+.hc-to {
+  margin-top: 14px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.hc-subject {
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hc-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+  margin: 12px 0;
+  border: 1px solid #111;
+  padding: 8px 10px;
+  font-size: 10.5px;
+}
+
+.hc-meta span strong {
+  font-weight: 700;
+}
+
+.hc-body {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.hc-body p {
+  margin: 0 0 8px;
+}
+
+.hc-amount-box {
+  margin: 12px 0;
+  width: 62%;
+  border-collapse: collapse;
+}
+
+.hc-amount-box td {
+  border: 1px solid #111;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+.hc-amount-box td:last-child {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hc-amount-box tr.hc-total td {
+  background: #f1f3f5;
+  font-weight: 700;
+}
+
+.hc-sign {
+  margin-top: 22px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.hc-annex-title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hc-annex-meta {
+  margin-bottom: 7px;
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hc-annex-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.hc-annex-table th,
+.hc-annex-table td {
+  border: 1px solid #000;
+  padding: 4px 5px;
+  font-size: 8.6px;
+  line-height: 1.35;
+  vertical-align: top;
+}
+
+.hc-annex-table th {
+  background: #f1f3f5;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hc-annex-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hc-annex-table tr.hc-annex-total td {
+  font-weight: 700;
+  background: #f1f3f5;
+}
+
+.hc-annex-note {
+  margin-top: 8px;
+  font-size: 9px;
+  color: #374151;
+}
+
+/* ---------- IndusInd vendor invoice ---------- */
+
+.ii-top {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ii-top td {
+  border: 1px solid #000;
+  padding: 5px 7px;
+  vertical-align: top;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.ii-invoice-label {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.ii-vendor-name {
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.ii-muted {
+  color: #374151;
+}
+
+.ii-re {
+  margin: 11px 0 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ii-body {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+}
+
+.ii-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ii-table th,
+.ii-table td {
+  border: 1px solid #000;
+  padding: 4px 5px;
+  font-size: 9.4px;
+  line-height: 1.38;
+  vertical-align: top;
+}
+
+.ii-table th {
+  background: #f1f3f5;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ii-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ii-table td.center {
+  text-align: center;
+}
+
+.ii-product {
+  font-weight: 700;
+}
+
+.ii-totals {
+  margin-left: auto;
+  margin-top: 8px;
+  width: 52%;
+  border-collapse: collapse;
+}
+
+.ii-totals td {
+  border: 1px solid #000;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.ii-totals td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.ii-totals tr.ii-grand td {
+  background: #f1f3f5;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.ii-words {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ii-bank {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ii-bank td {
+  border: 1px solid #000;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.ii-bank td.ii-bank-label {
+  width: 32%;
+  font-weight: 700;
+}
+
+/* ---------- Printing ---------- */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 9mm 11mm;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    min-width: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .invoice-paper {
+    margin: 0 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* The @page margin supplies the paper margin on every printed page. */
+  .doc-sheet {
+    padding: 0 !important;
+  }
+
+  .doc-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Keep structural blocks together so invoices paginate cleanly. */
+  .classic-letterhead,
+  .classic-parties,
+  .classic-bank,
+  .doc-sign,
+  .doc-footer,
+  .hc-letterhead,
+  .hc-to,
+  .hc-subject,
+  .hc-meta,
+  .hc-amount-box,
+  .hc-sign,
+  .hc-annex-meta,
+  .hc-annex-note,
+  .ii-top,
+  .ii-totals,
+  .ii-words,
+  .ii-bank,
+  .ii-re {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .classic-items thead,
+  .hc-annex-table thead,
+  .ii-table thead {
+    display: table-header-group;
+  }
+
+  tr,
+  .doc-sign,
+  .hc-sign,
+  .ii-totals {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Denser typesetting for the printed classic tax invoice so long schedules fit on fewer pages. */
+  .classic-items th,
+  .classic-items td {
+    padding: 2px 5px;
+    font-size: 8.8px;
+    line-height: 1.28;
+  }
+
+  .classic-items th {
+    padding: 3px 5px;
+    font-size: 8.6px;
+  }
+
+  .item-desc-line {
+    font-size: 8.4px;
+  }
+
+  .classic-items tr.tax-row td {
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+
+  .classic-items tr.grand-total td {
+    font-size: 10px;
+  }
+
+  .classic-parties td {
+    padding: 3px 6px;
+    font-size: 9px;
+    line-height: 1.34;
+  }
+
+  .classic-bank {
+    margin-top: 6px;
+  }
+
+  .classic-bank td {
+    padding: 2.5px 6px;
+    font-size: 9px;
+  }
+
+  .doc-sign {
+    margin-top: 12px;
+  }
+
+  .doc-sign-space {
+    height: 24px;
+  }
+
+  .doc-footer {
+    margin-top: 9px;
+    padding-top: 3px;
+    font-size: 8.5px;
+  }
+
+  .doc-sample {
+    margin-bottom: 6px;
+    padding: 3px 8px;
+    font-size: 8.6px;
+  }
+}

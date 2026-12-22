@@ -120,10 +120,25 @@ export default function HelpPage() {
         <p className="text-sm text-slate-500">Workspace / Help &amp; Support</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">Help &amp; Support</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-500">
-          Quick guidance for using AdvocateDesk. The application is a self-contained offline desktop tool — no internet
-          connection or external account is required.
+          Quick guidance for using AdvocateDesk. The desktop application is a self-contained offline tool — no internet
+          connection or external account is required. When opened in a browser it runs as Web Preview with read-only
+          demonstration data.
         </p>
       </section>
+
+      {info && !info.isDesktop && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <Info size={18} className="mt-0.5 shrink-0 text-amber-700" />
+          <p className="leading-relaxed">
+            <span className="font-semibold">Web Preview mode.</span> This browser session uses sample read-only data.
+            Creating or editing records, PDF export, printing, backups and PIN lock are only available in the
+            AdvocateDesk desktop application.
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <QuickLink

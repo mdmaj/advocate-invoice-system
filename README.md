@@ -85,7 +85,7 @@ Electron main process (electron/main.ts)
 ├── src/
 │   ├── components/        # Shared layout and UI components
 │   ├── features/          # Dashboard, advocates, companies, invoices, reports, etc.
-│   ├── services/          # Typed renderer-to-IPC service wrappers
+│   ├── services/          # Typed renderer-to-IPC wrappers + Web Preview adapter
 │   ├── shared/            # Invoice templates, calculations and snapshots
 │   ├── types/             # Domain and API types
 │   └── utils/             # Formatting and other shared utilities
@@ -93,6 +93,7 @@ Electron main process (electron/main.ts)
 ├── build/                 # Application packaging assets
 ├── package.json
 ├── vite.config.ts
+├── vercel.json            # Vercel build configuration for Web Preview
 └── electron-builder.json5
 ```
 
@@ -134,7 +135,7 @@ The project does not currently include an automated test suite. `npm run build:w
 | `npm run lint` | Lint TypeScript and TSX files; any warning fails the command. |
 | `npm run build:web` | Type-check and build without creating an installer. |
 | `npm run build` | Build and package the desktop application. |
-| `npm run preview` | Preview the built renderer in a browser; the Electron bridge is unavailable. |
+| `npm run preview` | Preview the built renderer in a browser; browser mode runs the read-only **Web Preview**. |
 
 ## Building and Packaging
 
@@ -143,6 +144,12 @@ Build the production application and installer with:
 ```bash
 npm run build
 ```
+
+### Web Preview / Browser Deployment (Vercel)
+
+When `window.advocateDesk` (the Electron preload bridge) is not present, AdvocateDesk automatically starts in **Web Preview** mode instead of showing an error screen. Web Preview is labelled in the header and displays read-only demonstration data generated in the browser; no Node.js, Electron or database APIs are used. Creating/editing records, invoice actions, PDF export, printing, backups and PIN lock show a friendly message directing users to the desktop application.
+
+To deploy the browser preview to Vercel, import the repository and use the included `vercel.json` (it runs `npm run build:web` and publishes `dist/`, skipping the Electron binary download). Locally, `npm run build:web && npm run preview` is enough to verify the same mode.
 
 Generated files are written to:
 
@@ -201,7 +208,7 @@ Before publishing this repository publicly, confirm that seed data, screenshots 
 
 | Issue | What to check |
 |---|---|
-| Desktop bridge is unavailable | Launch with `npm run dev` or the packaged application. `npm run preview` runs in a browser without Electron IPC. |
+| Desktop bridge is unavailable | Launch with `npm run dev` or the packaged application for full functionality. Without Electron (for example `npm run preview` or Vercel), the app automatically runs in read-only **Web Preview** mode. |
 | PDF export does not complete | Set `ADVOCATEDESK_DEBUG_PRINT=1`, check application logs, and confirm the renderer build exists in production. |
 | `sql.js` fails in a packaged app | Confirm packaging includes the `sql.js` runtime files as configured in `electron-builder.json5`. |
 | Restore is rejected | Select a valid SQLite backup created by the application. |
@@ -210,6 +217,7 @@ Before publishing this repository publicly, confirm that seed data, screenshots 
 ## Limitations
 
 - Data is local to one computer; there is no cloud synchronization or multi-user collaboration.
+- Web Preview running in a browser is a read-only demonstration with sample data and does not connect to the local SQLite database.
 - Windows is the primary target platform.
 - Finalized invoices cannot be edited directly; duplicate one to create a draft or cancel it and issue a replacement.
 - The application uses INR and Indian number/date conventions.

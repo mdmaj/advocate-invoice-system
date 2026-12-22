@@ -4,7 +4,7 @@ import type { AdvocateDeskApi } from './types/api'
 
 declare global {
   interface Window {
-    advocateDesk: AdvocateDeskApi
+    advocateDesk?: AdvocateDeskApi
   }
 }
 

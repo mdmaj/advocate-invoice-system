@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import type { DashboardData, Invoice } from '../../types'
 import { dashboardService } from '../../services/dashboardService'
-import { errorMessage } from '../../services/api'
+import { errorMessage, isWebPreviewMode } from '../../services/api'
 import { useNavigation } from '../../components/layout/navigation'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, LoadingState } from '../../components/ui/Feedback'
@@ -31,6 +31,7 @@ function greeting(): string {
 
 export default function DashboardPage() {
   const navigation = useNavigation()
+  const webPreview = isWebPreviewMode()
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -450,14 +451,18 @@ export default function DashboardPage() {
             <WifiOff size={20} />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900">Your workspace works fully offline</h4>
+            <h4 className="text-sm font-bold text-slate-900">
+              {webPreview ? 'Web Preview shows read-only demo data' : 'Your workspace works fully offline'}
+            </h4>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Invoice records, PDFs and backups are stored locally on this computer. No internet connection is required.
+              {webPreview
+                ? 'This browser session displays sample records without a live database. Install and open the AdvocateDesk desktop app to create invoices, export PDFs and keep local backups.'
+                : 'Invoice records, PDFs and backups are stored locally on this computer. No internet connection is required.'}
             </p>
           </div>
         </div>
         <span className="whitespace-nowrap rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700">
-          Local-first application
+          {webPreview ? 'Web Preview · Demo mode' : 'Local-first application'}
         </span>
       </section>
     </div>

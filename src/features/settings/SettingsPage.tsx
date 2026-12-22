@@ -28,7 +28,7 @@ import type {
   TaxMode,
 } from '../../types'
 import { settingsService } from '../../services/settingsService'
-import { getApi, errorMessage } from '../../services/api'
+import { getApi, errorMessage, isWebPreviewMode } from '../../services/api'
 import { useNavigation, type SettingsSection } from '../../components/layout/navigation'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/Modal'
@@ -75,6 +75,7 @@ export default function SettingsPage({
 }) {
   const navigation = useNavigation()
   const toast = useToast()
+  const webPreview = isWebPreviewMode()
   const [section, setSection] = useState<SettingsSection>(initialSection ?? 'general')
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [info, setInfo] = useState<AppInfo | null>(null)
@@ -345,6 +346,12 @@ export default function SettingsPage({
         </nav>
 
         <div className="min-w-0 space-y-5">
+          {webPreview && (
+            <InlineNotice tone="warning" title="Settings are read-only in Web Preview">
+              The values below are demonstration defaults. Saving changes, backups, data export and PIN lock
+              configuration require the AdvocateDesk desktop application.
+            </InlineNotice>
+          )}
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5 border-b border-slate-100 pb-4">
               <h2 className="text-lg font-bold text-slate-900">{activeSection.label}</h2>

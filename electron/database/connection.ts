@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import initSqlJs from 'sql.js/dist/sql-wasm-inline.js'
 import type { Database, SqlJsStatic } from 'sql.js'
+import { ensureCompanionInvoiceTemplates } from './backfill'
 import { runMigrations } from './migrations'
 import { seedDatabase } from './seed'
 
@@ -56,6 +57,14 @@ export async function initDatabase(dir: string): Promise<void> {
       database.run('ROLLBACK')
       throw error
     }
+  }
+  database.run('BEGIN TRANSACTION')
+  try {
+    ensureCompanionInvoiceTemplates(database)
+    database.run('COMMIT')
+  } catch (error) {
+    database.run('ROLLBACK')
+    throw error
   }
   persistDatabase()
 }

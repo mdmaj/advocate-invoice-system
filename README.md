@@ -177,6 +177,8 @@ Use **Settings → Data & Backup** to create or restore a database backup, expor
 ## Invoice Templates, Numbering and PDF
 
 - Templates are configured per company and support different layouts and fields. Available formats include classic tax invoices, Home Credit legal bills and IndusInd vendor invoices, along with company-specific variants.
+- Every company automatically gets a primary Tax Invoice template and a companion Reimbursement Invoice template (Vastu uses its dedicated reimbursement variant). Existing companies are backfilled at startup.
+- Tax invoice templates include Article 14 Order, Possession, Seizure and Property quick-add presets; Reimbursement Invoice templates include court commissioner, police, bailiff, vehicle and miscellaneous expense presets.
 - Template configuration controls line-item fields, descriptions, service presets and any special validation or billing-period requirements.
 - Invoice numbers use a configurable pattern with advocate/company, month, year and sequence tokens. Automatic sequence allocation is performed when saving; manual numbers are validated for duplicates when manual entry is enabled.
 - Invoice and report PDFs are rendered by hidden Electron windows using dedicated print routes. Direct printing uses the system print dialog.

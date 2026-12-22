@@ -25,6 +25,7 @@ import { EmptyState, ErrorState, InlineNotice, LoadingState } from '../../compon
 import { DocumentStatusBadge, EntityStatusBadge, PaymentStatusBadge, SampleBadge } from '../../components/ui/StatusBadge'
 import { useToast } from '../../components/ui/Toast'
 import { formatCurrency, formatDateShort, initials } from '../../utils/format'
+import { documentTypeForTemplate, documentTypeLabel } from '../../shared/invoiceTemplates'
 import { StatTile } from '../advocates/AdvocateDetailsPage'
 import CompanyFormModal from './CompanyFormModal'
 
@@ -168,6 +169,15 @@ export default function CompanyDetailsPage({ companyId }: { companyId: number })
                 <div key={template.id} className="rounded-xl border border-slate-200 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-900">{template.templateName}</p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                        documentTypeForTemplate(config) === 'reimbursement'
+                          ? 'bg-violet-50 text-violet-700'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {documentTypeLabel(documentTypeForTemplate(config))}
+                    </span>
                     {template.isDefault && (
                       <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
                         Default

@@ -2,6 +2,7 @@ export type EntityStatus = 'active' | 'inactive'
 export type DocumentStatus = 'draft' | 'finalized' | 'cancelled'
 export type PaymentStatus = 'unpaid' | 'partially_paid' | 'paid'
 export type TaxMode = 'none' | 'cgst_sgst' | 'igst'
+export type InvoiceDocumentType = 'tax' | 'reimbursement'
 export type ExpenseStatus = 'active' | 'cancelled'
 
 export type TemplateFormat = 'classic' | 'home-credit' | 'indusind'
@@ -46,6 +47,7 @@ export interface IdentityConflict {
 export interface TemplateConfig {
   format: TemplateFormat
   variant: TemplateVariant
+  documentType?: InvoiceDocumentType
   label: string
   description: string
   title: string

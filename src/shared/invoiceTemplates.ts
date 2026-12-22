@@ -1,5 +1,6 @@
 import type {
   CompanyTemplateOption,
+  InvoiceDocumentType,
   InvoiceItem,
   InvoiceMetadata,
   ItemFieldKey,
@@ -8,6 +9,21 @@ import type {
   TemplateConfig,
   TemplateVariant,
 } from '../types'
+
+const legalMatterPresets: ServicePreset[] = [
+  { label: 'Article 14 Order', description: 'ARTICLE 14 ORDER', defaultRate: 0 },
+  { label: 'Possession', description: 'POSSESSION', defaultRate: 0 },
+  { label: 'Seizure', description: 'SEIZURE', defaultRate: 0 },
+  { label: 'Property', description: 'PROPERTY', defaultRate: 0 },
+]
+
+const reimbursementPresets: ServicePreset[] = [
+  { label: 'Court Commissioner Receipt', description: 'COURT COMMISSIONER RECEIPT', defaultRate: 10000 },
+  { label: 'Police Receipt', description: 'POLICE RECEIPT', defaultRate: 18079 },
+  { label: 'Bailiff Receipt', description: 'BAILIFF RECEIPT', defaultRate: 1551 },
+  { label: 'Vehicle Charges', description: 'VEHICLE CHARGES', defaultRate: 0 },
+  { label: 'Other Reimbursement Expenses', description: 'OTHER REIMBURSEMENT EXPENSES', defaultRate: 0 },
+]
 
 const presets = {
   acre: [
@@ -85,11 +101,13 @@ const presets = {
   ],
   vastu: [
     { label: 'Professional Fees', description: 'PROFESSIONAL FEES', defaultRate: 40000 },
+    ...legalMatterPresets,
   ],
   vastuReimbursement: [
     { label: 'Court Commissioner Receipt', description: 'COURT COMMISSIONER RECEIPT', defaultRate: 10000 },
     { label: 'Police Receipt', description: 'POLICE RECEIPT', defaultRate: 18079 },
   ],
+  reimbursement: reimbursementPresets,
   homeCredit: [
     {
       label: 'Lok Adalat Notices & Camp – Nagpur',
@@ -102,12 +120,13 @@ const presets = {
     { label: 'Physical Possession', description: 'Physical Possession', defaultRate: 40000 },
     { label: 'SARFAESI - Sec. 14', description: 'SARF/Sec. 14', defaultRate: 25000 },
   ],
-  standard: [],
+  standard: legalMatterPresets,
 } satisfies Record<string, ServicePreset[]>
 
 const base = (overrides: Partial<TemplateConfig> & Pick<TemplateConfig, 'label' | 'description'>): TemplateConfig => ({
   format: 'classic',
   variant: 'standard',
+  documentType: 'tax',
   title: 'TAX INVOICE',
   descriptionLabel: 'Description of Service',
   itemFields: [],
@@ -293,6 +312,7 @@ export const TEMPLATE_CONFIGS: Record<string, TemplateConfig> = {
     servicePresets: presets.vastu,
   }),
   'vastu-reimbursement': base({
+    documentType: 'reimbursement',
     label: 'Vastu Housing – Reimbursement Invoice',
     description: 'Reimbursement invoice for court commissioner, police and other receipts.',
     title: 'REIMBURSEMENT INVOICE',
@@ -301,6 +321,18 @@ export const TEMPLATE_CONFIGS: Record<string, TemplateConfig> = {
     defaultRate: 0,
     rateLabel: 'Fees',
     servicePresets: presets.vastuReimbursement,
+  }),
+  reimbursement: base({
+    documentType: 'reimbursement',
+    label: 'Reimbursement Invoice',
+    description: 'Reimbursement invoice for court commissioner, police, bailiff and other out-of-pocket receipts.',
+    title: 'REIMBURSEMENT INVOICE',
+    descriptionLabel: 'Description of Reimbursement',
+    itemFields: ['borrowerName', 'loanNumber', 'caseNumber', 'location'],
+    defaultDescription: '',
+    defaultRate: 0,
+    rateLabel: 'Fees',
+    servicePresets: presets.reimbursement,
   }),
   standard: base({
     label: 'Standard Tax Invoice',
@@ -338,18 +370,51 @@ export function getTemplateConfig(key: string): TemplateConfig {
   return TEMPLATE_CONFIGS[key] ?? TEMPLATE_CONFIGS.standard
 }
 
+function cloneTemplateConfig(config: TemplateConfig): TemplateConfig {
+  return {
+    ...config,
+    itemFields: [...config.itemFields],
+    servicePresets: config.servicePresets.map((preset) => ({
+      ...preset,
+      ...(preset.extraFields ? { extraFields: { ...preset.extraFields } } : {}),
+    })),
+  }
+}
+
+/** Resolves the companion Reimbursement Invoice configuration for a company. */
+export function reimbursementTemplateConfigForCompany(companyTemplateKey: string): TemplateConfig {
+  return cloneTemplateConfig(
+    companyTemplateKey === 'vastu' ? TEMPLATE_CONFIGS['vastu-reimbursement'] : TEMPLATE_CONFIGS.reimbursement,
+  )
+}
+
 export function templateConfigForCompany(
   key: string,
   options?: { reimbursement?: boolean; title?: string },
 ): TemplateConfig {
-  if (options?.reimbursement) return { ...TEMPLATE_CONFIGS['vastu-reimbursement'] }
+  if (options?.reimbursement) {
+    return key === 'vastu-reimbursement'
+      ? cloneTemplateConfig(TEMPLATE_CONFIGS['vastu-reimbursement'])
+      : cloneTemplateConfig(TEMPLATE_CONFIGS.reimbursement)
+  }
   const config = getTemplateConfig(key)
   return {
-    ...config,
-    itemFields: [...config.itemFields],
-    servicePresets: config.servicePresets.map((preset) => ({ ...preset })),
+    ...cloneTemplateConfig(config),
     ...(options?.title ? { title: options.title } : {}),
   }
+}
+
+/** Classifies an invoice template as a tax invoice or reimbursement invoice. */
+export function documentTypeForTemplate(
+  config?: Pick<TemplateConfig, 'documentType' | 'title'> | null,
+): InvoiceDocumentType {
+  if (config?.documentType === 'reimbursement') return 'reimbursement'
+  if (config?.documentType === 'tax') return 'tax'
+  return /reimburs/i.test(config?.title ?? '') ? 'reimbursement' : 'tax'
+}
+
+export function documentTypeLabel(type: InvoiceDocumentType): string {
+  return type === 'reimbursement' ? 'Reimbursement Invoice' : 'Tax Invoice'
 }
 
 export function getTemplateKeyForVariant(variant: TemplateVariant, templateKey?: string): string {

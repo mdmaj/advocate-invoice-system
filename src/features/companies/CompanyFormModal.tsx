@@ -191,7 +191,7 @@ export default function CompanyFormModal({
 
           <FormField
             label="Invoice Template"
-            hint="Company-specific template based on the supplied source invoices. Changing it affects new invoices only."
+            hint="Primary template based on the supplied source invoices. A companion Reimbursement Invoice template is added automatically; changing this affects new invoices only."
           >
             <select
               value={form.templateKey}

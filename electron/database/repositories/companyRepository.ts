@@ -1,6 +1,11 @@
 import { execute, persistDatabase, queryAll, queryOne, transaction } from '../connection'
 import { asRecord, optString, reqId, reqString } from '../../ipc/validate'
-import { getTemplateConfig, templateConfigForCompany, TEMPLATE_CONFIGS } from '../../../src/shared/invoiceTemplates'
+import {
+  getTemplateConfig,
+  reimbursementTemplateConfigForCompany,
+  templateConfigForCompany,
+  TEMPLATE_CONFIGS,
+} from '../../../src/shared/invoiceTemplates'
 import type {
   Company,
   InvoiceTemplate,
@@ -180,6 +185,28 @@ function replaceAssociations(companyId: number, advocateIds: number[]): void {
   }
 }
 
+function hasReimbursementTemplate(companyId: number): boolean {
+  return queryAll<TemplateRow>('SELECT * FROM invoice_templates WHERE company_id = ?', [companyId]).some((row) => {
+    try {
+      const config = JSON.parse(row.template_configuration) as Partial<TemplateConfig>
+      if (config.documentType === 'reimbursement') return true
+      return /reimburs/i.test(String(config.title ?? ''))
+    } catch {
+      return false
+    }
+  })
+}
+
+function ensureCompanionReimbursementTemplate(companyId: number, templateKey: string, now: string): void {
+  if (hasReimbursementTemplate(companyId)) return
+  const config = reimbursementTemplateConfigForCompany(templateKey)
+  execute(
+    `INSERT INTO invoice_templates (company_id, template_name, template_configuration, is_default, created_at, updated_at)
+     VALUES (?, ?, ?, 0, ?, ?)`,
+    [companyId, config.label, JSON.stringify(config), now, now],
+  )
+}
+
 export function createCompany(payload: unknown): Company {
   const data = validateCompany(payload)
   ensureUniqueCompany(data.name, data.shortName)
@@ -198,14 +225,7 @@ export function createCompany(payload: unknown): Company {
        VALUES (?, ?, ?, 1, ?, ?)`,
       [id, config.label, JSON.stringify(config), now, now],
     )
-    if (data.templateKey === 'vastu') {
-      const reimbursement = templateConfigForCompany('vastu-reimbursement', { reimbursement: true })
-      execute(
-        `INSERT INTO invoice_templates (company_id, template_name, template_configuration, is_default, created_at, updated_at)
-         VALUES (?, ?, ?, 0, ?, ?)`,
-        [id, reimbursement.label, JSON.stringify(reimbursement), now, now],
-      )
-    }
+    ensureCompanionReimbursementTemplate(id, data.templateKey, now)
     return id
   })
   const created = getCompany(companyId)
@@ -239,14 +259,7 @@ export function updateCompany(id: number, payload: unknown): Company {
          VALUES (?, ?, ?, 1, ?, ?)`,
         [id, templateConfig.label, JSON.stringify(templateConfig), now, now],
       )
-      if (data.templateKey === 'vastu') {
-        const reimbursement = templateConfigForCompany('vastu-reimbursement', { reimbursement: true })
-        execute(
-          `INSERT INTO invoice_templates (company_id, template_name, template_configuration, is_default, created_at, updated_at)
-           VALUES (?, ?, ?, 0, ?, ?)`,
-          [id, reimbursement.label, JSON.stringify(reimbursement), now, now],
-        )
-      }
+      ensureCompanionReimbursementTemplate(id, data.templateKey, now)
     }
   })
   const updated = getCompany(id)

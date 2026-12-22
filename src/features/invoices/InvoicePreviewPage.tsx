@@ -22,6 +22,7 @@ import { ErrorState, InlineNotice, LoadingState } from '../../components/ui/Feed
 import { DocumentStatusBadge, PaymentStatusBadge, SampleBadge } from '../../components/ui/StatusBadge'
 import { useToast } from '../../components/ui/Toast'
 import { formatCurrency, formatDateIN, formatDateLong, formatDateTime, humanize } from '../../utils/format'
+import { documentTypeForTemplate, documentTypeLabel } from '../../shared/invoiceTemplates'
 import { invoiceViewFromInvoice } from './invoiceView'
 import { InvoiceDocument } from './templates/InvoiceDocument'
 import { CancelInvoiceModal, RecordPaymentModal } from './InvoiceActionModals'
@@ -319,6 +320,10 @@ export default function InvoicePreviewPage({ invoiceId }: { invoiceId: number })
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-bold text-slate-900">Invoice Details</h2>
             <dl className="mt-4 space-y-3 text-sm">
+              <Detail
+                label="Document type"
+                value={documentTypeLabel(documentTypeForTemplate(view.template))}
+              />
               <Detail label="Advocate" value={invoice.advocateName} />
               <Detail label="Company" value={invoice.companyName} />
               <Detail label="Template" value={invoice.templateName} />

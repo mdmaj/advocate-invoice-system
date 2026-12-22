@@ -36,6 +36,8 @@ import {
   ITEM_FIELD_META,
   computeInvoiceTotals,
   computeItemAmount,
+  documentTypeForTemplate,
+  documentTypeLabel,
 } from '../../shared/invoiceTemplates'
 import { useNavigation } from '../../components/layout/navigation'
 import { Button } from '../../components/ui/Button'
@@ -860,7 +862,11 @@ export default function InvoiceGeneratorPage({
             {selectedCompany && templates.length > 0 && (
               <div className="mt-4 space-y-4">
                 {templates.length > 1 ? (
-                  <FormField label="Invoice Template" required hint="This company has multiple templates. Choosing one resets the entries below.">
+                  <FormField
+                    label="Invoice Type / Template"
+                    required
+                    hint="Choose Tax Invoice or Reimbursement Invoice. Changing the template resets the entries below."
+                  >
                     <select
                       value={templateId ? String(templateId) : ''}
                       onChange={(event) => handleTemplateChange(event.target.value)}
@@ -876,7 +882,14 @@ export default function InvoiceGeneratorPage({
                   </FormField>
                 ) : (
                   <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-600">Company-specific template</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-600">Company-specific template</p>
+                      {config && (
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                          {documentTypeLabel(documentTypeForTemplate(config))}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 text-sm font-semibold text-slate-900">{template?.templateName}</p>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">{config?.description}</p>
                   </div>

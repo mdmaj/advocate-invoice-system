@@ -37,6 +37,8 @@ const HELP_TOPICS = [
     title: 'Company-specific invoice templates',
     points: [
       'Each company uses a template derived from its supplied invoice format: ACRE, Aditya Birla, AU Bank, Home Credit, IndusInd Bank or the standard tax invoice.',
+      'Every company also has a companion Reimbursement Invoice template for court commissioner, police, bailiff and other out-of-pocket receipts.',
+      'Standard Tax Invoice and Vastu Tax Invoice templates include quick-add presets for Article 14 Order, Possession, Seizure and Property services.',
       'The Home Credit template prints a covering letter followed by Annexure A and requires a billing period.',
       'The Aditya Birla template has a stationery & identity conflict in the source document; you must explicitly confirm the advocate identity before saving.',
       'Vastu additionally offers a Reimbursement template. A company’s template can be changed from its Edit Company dialog.',

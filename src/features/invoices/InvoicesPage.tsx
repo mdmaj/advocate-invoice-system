@@ -22,6 +22,7 @@ import { EmptyState, ErrorState, InlineNotice, LoadingState } from '../../compon
 import { DocumentStatusBadge, PaymentStatusBadge, SampleBadge } from '../../components/ui/StatusBadge'
 import { useToast } from '../../components/ui/Toast'
 import { formatCurrency, formatDateShort } from '../../utils/format'
+import { documentTypeForTemplate, documentTypeLabel } from '../../shared/invoiceTemplates'
 import { exportInvoicePdf, printInvoice } from './invoiceFileActions'
 
 interface FilterState {
@@ -348,7 +349,18 @@ export default function InvoicesPage({ initialFilters }: { initialFilters?: Part
                       >
                         {invoice.invoiceNumber}
                       </button>
-                      {invoice.isSample && <div className="mt-1"><SampleBadge /></div>}
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            documentTypeForTemplate(invoice.snapshot?.template ?? invoice.templateConfiguration) === 'reimbursement'
+                              ? 'bg-violet-50 text-violet-700'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {documentTypeLabel(documentTypeForTemplate(invoice.snapshot?.template ?? invoice.templateConfiguration))}
+                        </span>
+                        {invoice.isSample && <SampleBadge />}
+                      </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-sm text-slate-700">{invoice.advocateName}</td>
                     <td className="px-4 py-3.5 text-sm text-slate-600">

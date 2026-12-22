@@ -16,7 +16,7 @@ The goal is to support the billing process from panel setup through payment trac
 6. Export to PDF or print the invoice, then record full or partial payments.
 7. Record expenses, review reports, and make regular database backups.
 
-Invoice document status and payment status are tracked separately. Drafts can be edited; finalized invoices are preserved and should be duplicated or cancelled and re-issued if a correction is needed.
+Invoice document status and payment status are tracked separately. Drafts and finalized invoices can be edited; finalized revisions recalculate totals and are recorded in the audit history. Cancelled invoices are locked.
 
 ## Features
 

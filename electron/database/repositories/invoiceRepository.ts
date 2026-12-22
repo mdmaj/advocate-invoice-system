@@ -686,8 +686,16 @@ function reqPayload(payload: unknown): ValidatedInvoice & { invoiceNumber: strin
 export function updateInvoice(id: number, payload: InvoicePayload): Invoice {
   const existing = getInvoice(id)
   if (!existing) throw new Error('Invoice not found.')
-  if (existing.documentStatus !== 'draft') throw new Error('Only draft invoices can be edited. Finalized invoices are protected from silent changes.')
+  if (existing.documentStatus === 'cancelled') {
+    throw new Error('Cancelled invoices cannot be edited. Duplicate the invoice to create a new draft instead.')
+  }
   const data = reqPayload(payload)
+  const wasFinalized = existing.documentStatus === 'finalized'
+  if (existing.amountReceived > 0.005 && data.totals.totalAmount + 0.005 < existing.amountReceived) {
+    throw new Error(
+      `The revised total cannot be less than the amount already received (₹${existing.amountReceived.toLocaleString('en-IN')}). Mark the invoice unpaid or adjust the receipt first.`,
+    )
+  }
 
   transaction(() => {
     let invoiceNumber = existing.invoiceNumber
@@ -696,10 +704,16 @@ export function updateInvoice(id: number, payload: InvoicePayload): Invoice {
     }
     const snapshot = buildSnapshot(data)
     const now = new Date().toISOString()
+    const paymentStatus: PaymentStatus =
+      existing.amountReceived <= 0
+        ? 'unpaid'
+        : existing.amountReceived + 0.005 >= data.totals.totalAmount
+          ? 'paid'
+          : 'partially_paid'
     execute(
       `UPDATE invoices SET invoice_number = ?, advocate_id = ?, company_id = ?, template_id = ?, invoice_date = ?,
         billing_period = ?, reference_number = ?, subtotal = ?, tax_amount = ?, total_amount = ?, notes = ?,
-        metadata = ?, snapshot_json = ?, updated_at = ? WHERE id = ?`,
+        payment_status = ?, metadata = ?, snapshot_json = ?, updated_at = ? WHERE id = ?`,
       [
         invoiceNumber,
         data.advocateId,
@@ -712,6 +726,7 @@ export function updateInvoice(id: number, payload: InvoicePayload): Invoice {
         data.totals.taxAmount,
         data.totals.totalAmount,
         data.notes,
+        paymentStatus,
         JSON.stringify(data.metadata),
         JSON.stringify(snapshot),
         now,
@@ -721,13 +736,16 @@ export function updateInvoice(id: number, payload: InvoicePayload): Invoice {
     saveItems(id, data.items)
     logAudit(
       id,
-      'updated',
+      wasFinalized ? 'revised' : 'updated',
       {
         invoiceNumber: existing.invoiceNumber,
         advocateId: existing.advocateId,
         companyId: existing.companyId,
         totalAmount: existing.totalAmount,
         itemCount: existing.items.length,
+        documentStatus: existing.documentStatus,
+        amountReceived: existing.amountReceived,
+        paymentStatus: existing.paymentStatus,
       },
       {
         invoiceNumber,
@@ -735,6 +753,9 @@ export function updateInvoice(id: number, payload: InvoicePayload): Invoice {
         companyId: data.companyId,
         totalAmount: data.totals.totalAmount,
         itemCount: data.items.length,
+        documentStatus: existing.documentStatus,
+        amountReceived: existing.amountReceived,
+        paymentStatus,
       },
     )
   })

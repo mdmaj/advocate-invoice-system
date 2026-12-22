@@ -47,7 +47,7 @@ const HELP_TOPICS = [
     title: 'Document status vs payment status',
     points: [
       'Draft invoices can be edited freely. They do not count as finalized documents.',
-      'Finalized invoices are locked: their entries, amounts and template cannot be silently edited.',
+      'Finalized invoices can still be revised with Edit Invoice; revisions recalculate totals and are recorded in the audit history.',
       'Payment status (Unpaid, Partially Paid, Paid) tracks money received and never changes the document status.',
       'Cancelled invoices keep their invoice number for audit purposes, are excluded from totals and reports, and cannot be edited or paid.',
       'Duplicating any invoice creates a fresh editable draft with a new invoice number.',
@@ -258,7 +258,7 @@ export default function HelpPage() {
             <ol className="list-decimal space-y-2 pl-4 text-xs leading-relaxed text-slate-600">
               <li>Confirm the application version and data directory shown above.</li>
               <li>Create a backup from Settings → Data &amp; Backup before troubleshooting or moving computers.</li>
-              <li>If an invoice cannot be edited, check its document status — only drafts are editable.</li>
+              <li>If an invoice cannot be edited, check its document status — cancelled invoices are locked.</li>
               <li>If a report looks empty, clear the date range and filters and check for cancelled records.</li>
               <li>If you are locked out, restore a backup created before the PIN was enabled.</li>
             </ol>

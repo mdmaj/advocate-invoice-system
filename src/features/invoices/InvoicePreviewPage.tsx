@@ -37,8 +37,10 @@ function auditDetail(log: InvoiceAuditLog): string {
       return `Draft created with ${String(next.itemCount ?? 0)} entries for ${formatCurrency(Number(next.totalAmount ?? 0))}.`
     case 'updated':
       return `Draft revised. Total ${formatCurrency(Number(prev.totalAmount ?? 0))} → ${formatCurrency(Number(next.totalAmount ?? 0))}; entries ${String(prev.itemCount ?? '?')} → ${String(next.itemCount ?? '?')}.`
+    case 'revised':
+      return `Finalized invoice revised. Total ${formatCurrency(Number(prev.totalAmount ?? 0))} → ${formatCurrency(Number(next.totalAmount ?? 0))}; entries ${String(prev.itemCount ?? '?')} → ${String(next.itemCount ?? '?')}.`
     case 'finalized':
-      return `Document finalized and locked for editing. Total ${formatCurrency(Number(next.totalAmount ?? 0))}.`
+      return `Document finalized. Total ${formatCurrency(Number(next.totalAmount ?? 0))}.`
     case 'cancelled':
       return `Document cancelled. Reason: ${String(next.reason ?? 'Not provided')}`
     case 'payment_recorded':
@@ -90,7 +92,7 @@ export default function InvoicePreviewPage({ invoiceId }: { invoiceId: number })
       let updated: Invoice
       if (confirm === 'finalize') {
         updated = await invoiceService.finalize(invoice.id)
-        toast.success(`Invoice ${updated.invoiceNumber} finalized and locked.`)
+        toast.success(`Invoice ${updated.invoiceNumber} finalized.`)
       } else if (confirm === 'markPaid') {
         updated = await invoiceService.markPaid(invoice.id)
         toast.success(`Invoice ${updated.invoiceNumber} marked as paid.`)
@@ -180,9 +182,9 @@ export default function InvoicePreviewPage({ invoiceId }: { invoiceId: number })
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {isDraft && (
+          {!isCancelled && (
             <Button variant="secondary" onClick={() => navigation.openInvoiceGenerator({ invoiceId: invoice.id })} icon={<Pencil size={15} />}>
-              Edit Draft
+              {isDraft ? 'Edit Draft' : 'Edit Invoice'}
             </Button>
           )}
           {isDraft && (
@@ -232,8 +234,15 @@ export default function InvoicePreviewPage({ invoiceId }: { invoiceId: number })
 
       {isDraft && (
         <InlineNotice tone="info" title="Draft invoice">
-          Drafts can be edited freely and do not count as finalized documents. Finalize the invoice to lock its contents
+          Drafts can be edited freely and do not count as finalized documents. Finalize the invoice to mark it as issued
           and enable payment tracking.
+        </InlineNotice>
+      )}
+
+      {isFinalized && (
+        <InlineNotice tone="info" title="Finalized invoice">
+          This invoice is finalized. You can still revise it with <strong>Edit Invoice</strong>, record or reset
+          payments, duplicate it or cancel it. Revisions are tracked in the audit history below.
         </InlineNotice>
       )}
 
@@ -363,9 +372,9 @@ export default function InvoicePreviewPage({ invoiceId }: { invoiceId: number })
         message={
           confirm === 'finalize' ? (
             <>
-              Finalizing locks the invoice document and its entries. A finalized invoice cannot be edited; you can still
-              record payments, duplicate it or cancel it. The document is stamped with the current date and time in the
-              audit history.
+              Finalizing marks the invoice as issued and enables payment tracking. You can still revise it later or
+              cancel it, and every revision is recorded in the audit history. The document is stamped with the current
+              date and time in the audit history.
             </>
           ) : confirm === 'markPaid' ? (
             <>

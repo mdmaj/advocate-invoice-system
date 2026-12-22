@@ -5,6 +5,7 @@ import {
   FilePlus2,
   FilterX,
   IndianRupee,
+  Pencil,
   Printer,
   ReceiptText,
   Search,
@@ -371,6 +372,14 @@ export default function InvoicesPage({ initialFilters }: { initialFilters?: Part
                         <ActionIcon label="View invoice" onClick={() => navigation.openInvoice(invoice.id)}>
                           <Eye size={16} />
                         </ActionIcon>
+                        {invoice.documentStatus !== 'cancelled' && (
+                          <ActionIcon
+                            label={invoice.documentStatus === 'draft' ? 'Edit draft' : 'Edit invoice'}
+                            onClick={() => navigation.openInvoiceGenerator({ invoiceId: invoice.id })}
+                          >
+                            <Pencil size={16} />
+                          </ActionIcon>
+                        )}
                         <ActionIcon
                           label="Export PDF"
                           loading={busy === `pdf-${invoice.id}`}

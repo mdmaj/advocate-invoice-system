@@ -5,7 +5,7 @@ import { reportService } from '../../services/reportService'
 import { errorMessage } from '../../services/api'
 import { invoiceViewFromInvoice } from './invoiceView'
 import { InvoiceDocument } from './templates/InvoiceDocument'
-import '../reports/reportPrint.css'
+import './reports/reportPrint.css'
 
 function notifyPrintReady() {
   try {

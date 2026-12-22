@@ -640,11 +640,12 @@ export default function InvoiceGeneratorPage({
     try {
       const saved = editingId ? await invoiceService.update(editingId, payload) : await invoiceService.create(payload)
       let result = saved
-      if (mode === 'finalize') {
+      const shouldFinalize = mode === 'finalize' && (!editingId || existing?.documentStatus === 'draft')
+      if (shouldFinalize) {
         result = await invoiceService.finalize(saved.id)
         toast.success(`Invoice ${result.invoiceNumber} saved and finalized.`)
       } else {
-        toast.success(editingId ? `Draft ${result.invoiceNumber} updated.` : `Draft ${result.invoiceNumber} saved.`)
+        toast.success(editingId ? `Invoice ${result.invoiceNumber} updated.` : `Draft ${result.invoiceNumber} saved.`)
       }
       navigation.bumpDataVersion()
       navigation.navigate({ name: 'invoice-preview', invoiceId: result.id }, { replace: true })
@@ -698,7 +699,7 @@ export default function InvoiceGeneratorPage({
   // ---------- Render ----------
   if (loading) return <LoadingState label="Preparing invoice generator…" />
   if (loadError) return <ErrorState message={loadError} onRetry={() => window.location.reload()} />
-  if (editingId && existing && existing.documentStatus !== 'draft') {
+  if (editingId && existing && existing.documentStatus === 'cancelled') {
     return (
       <div className="space-y-5">
         <button
@@ -709,8 +710,8 @@ export default function InvoiceGeneratorPage({
           <ArrowLeft size={16} /> Back
         </button>
         <InlineNotice tone="warning" title="This invoice can no longer be edited">
-          Invoice {existing.invoiceNumber} is {existing.documentStatus === 'cancelled' ? 'cancelled' : 'finalized'}. Finalized
-          and cancelled documents are protected from changes. Open the invoice to view it, duplicate it or record payments.
+          Invoice {existing.invoiceNumber} is cancelled. Cancelled documents are kept for audit purposes and are protected
+          from changes. Open the invoice to view it, or duplicate it to create a new editable draft.
         </InlineNotice>
         <div>
           <Button onClick={() => navigation.navigate({ name: 'invoice-preview', invoiceId: existing.id }, { replace: true })}>
@@ -722,6 +723,7 @@ export default function InvoiceGeneratorPage({
   }
 
   const isEditing = Boolean(editingId && existing)
+  const isFinalizedEdit = Boolean(editingId && existing && existing.documentStatus === 'finalized')
   const needsBillingPeriod = Boolean(config?.requiresBillingPeriod)
 
   return (
@@ -737,11 +739,19 @@ export default function InvoiceGeneratorPage({
           </button>
           <span className="text-slate-300">/</span>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">{isEditing ? `Edit Draft ${existing?.invoiceNumber}` : 'New Invoice'}</h1>
+            <h1 className="text-xl font-bold text-slate-900">
+              {isFinalizedEdit
+                ? `Edit Invoice ${existing?.invoiceNumber}`
+                : isEditing
+                  ? `Edit Draft ${existing?.invoiceNumber}`
+                  : 'New Invoice'}
+            </h1>
             <p className="text-xs text-slate-500">
-              {isEditing
-                ? 'Update the draft, preview it, then save or finalize.'
-                : 'Select an advocate, company and template, then enter the invoice entries.'}
+              {isFinalizedEdit
+                ? 'Revise the finalized invoice. Changes are recorded in the audit history and totals are recalculated.'
+                : isEditing
+                  ? 'Update the draft, preview it, then save or finalize.'
+                  : 'Select an advocate, company and template, then enter the invoice entries.'}
             </p>
           </div>
         </div>
@@ -749,12 +759,20 @@ export default function InvoiceGeneratorPage({
           <Button variant="secondary" onClick={openPreview} icon={<Eye size={16} />}>
             Preview
           </Button>
-          <Button variant="secondary" loading={saving === 'draft'} disabled={saving !== null} onClick={() => void handleSave('draft')} icon={<Save size={16} />}>
+          <Button
+            variant={isFinalizedEdit ? 'primary' : 'secondary'}
+            loading={saving === 'draft'}
+            disabled={saving !== null}
+            onClick={() => void handleSave('draft')}
+            icon={<Save size={16} />}
+          >
             {isEditing ? 'Save Changes' : 'Save Draft'}
           </Button>
-          <Button loading={saving === 'finalize'} disabled={saving !== null} onClick={() => void handleSave('finalize')} icon={<CheckCircle2 size={16} />}>
-            Save &amp; Finalize
-          </Button>
+          {!isFinalizedEdit && (
+            <Button loading={saving === 'finalize'} disabled={saving !== null} onClick={() => void handleSave('finalize')} icon={<CheckCircle2 size={16} />}>
+              Save &amp; Finalize
+            </Button>
+          )}
         </div>
       </div>
 
@@ -935,7 +953,7 @@ export default function InvoiceGeneratorPage({
                 hint={
                   numberMode === 'auto'
                     ? isEditing
-                      ? 'The existing invoice number is retained when editing a draft.'
+                      ? 'The existing invoice number is retained when editing an invoice.'
                       : 'Generated automatically when you save, using the numbering pattern from Settings.'
                     : 'Manual invoice numbers must be unique and may contain letters, numbers, spaces, /, -, _ and .'
                 }
@@ -1301,16 +1319,25 @@ export default function InvoiceGeneratorPage({
               <Button variant="secondary" onClick={openPreview} icon={<Eye size={16} />}>
                 Preview Invoice
               </Button>
-              <Button variant="secondary" loading={saving === 'draft'} disabled={saving !== null} onClick={() => void handleSave('draft')} icon={<Save size={16} />}>
+              <Button
+                variant={isFinalizedEdit ? 'primary' : 'secondary'}
+                loading={saving === 'draft'}
+                disabled={saving !== null}
+                onClick={() => void handleSave('draft')}
+                icon={<Save size={16} />}
+              >
                 {isEditing ? 'Save Changes' : 'Save as Draft'}
               </Button>
-              <Button loading={saving === 'finalize'} disabled={saving !== null} onClick={() => void handleSave('finalize')} icon={<CheckCircle2 size={16} />}>
-                Save &amp; Finalize Invoice
-              </Button>
+              {!isFinalizedEdit && (
+                <Button loading={saving === 'finalize'} disabled={saving !== null} onClick={() => void handleSave('finalize')} icon={<CheckCircle2 size={16} />}>
+                  Save &amp; Finalize Invoice
+                </Button>
+              )}
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-              Saving as draft keeps the invoice editable. Save &amp; Finalize locks the document and enables payment
-              tracking. Amounts are recalculated and verified by the application on save.
+              {isFinalizedEdit
+                ? 'This invoice is already finalized. Saving records the revision in the audit history and recalculates the totals; payment tracking stays enabled.'
+                : 'Saving as draft keeps the invoice editable. Save & Finalize marks the document as issued and enables payment tracking. Amounts are recalculated and verified by the application on save.'}
             </p>
           </section>
         </aside>
@@ -1336,7 +1363,7 @@ export default function InvoiceGeneratorPage({
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="secondary"
+                variant={isFinalizedEdit ? 'primary' : 'secondary'}
                 onClick={() => saveFromPreview('draft')}
                 loading={saving === 'draft'}
                 disabled={saving !== null}
@@ -1344,15 +1371,17 @@ export default function InvoiceGeneratorPage({
               >
                 {isEditing ? 'Save Changes' : 'Save as Draft'}
               </Button>
-              <Button
-                variant="secondary"
-                onClick={() => saveFromPreview('finalize')}
-                loading={saving === 'finalize'}
-                disabled={saving !== null}
-                icon={<CheckCircle2 size={15} />}
-              >
-                Save &amp; Finalize
-              </Button>
+              {!isFinalizedEdit && (
+                <Button
+                  variant="secondary"
+                  onClick={() => saveFromPreview('finalize')}
+                  loading={saving === 'finalize'}
+                  disabled={saving !== null}
+                  icon={<CheckCircle2 size={15} />}
+                >
+                  Save &amp; Finalize
+                </Button>
+              )}
               <Button onClick={() => editFromPreview('party')} disabled={saving !== null} icon={<Pencil size={15} />}>
                 Edit Invoice
               </Button>

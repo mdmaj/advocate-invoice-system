@@ -31,7 +31,18 @@ release/
 .env
 .env.*
 !.env.example
+scripts/supabase-migration/.env*
+!scripts/supabase-migration/.env.example
+scripts/firebase-claims/.env*
+!scripts/firebase-claims/.env.example
+*.migration.local
 *.db
 *.sqlite
 *.sqlite3
 .DS_Store
+
+# Supabase CLI local project metadata
+supabase/.temp/
+
+# Vercel local project metadata
+.vercel/

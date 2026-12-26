@@ -1,44 +1,39 @@
 {
-  "name": "advocatedesk",
-  "productName": "AdvocateDesk",
+  "name": "advocate-invoice-system",
   "private": true,
   "version": "1.0.0",
-  "description": "Offline desktop invoice management for advocates, banks and companies.",
-  "author": "AdvocateDesk",
-  "type": "module",
+  "description": "AdvocateDesk monorepo: Electron desktop frontend, Express backend and shared domain package.",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
   "scripts": {
-    "dev": "vite",
-    "typecheck": "tsc --noEmit",
-    "build": "tsc && vite build && electron-builder",
-    "build:web": "tsc && vite build",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "lucide-react": "^1.94.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "sql.js": "^1.17.0"
+    "dev": "concurrently -n frontend,backend -c cyan,magenta \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:desktop": "npm run dev -w frontend",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "typecheck:frontend": "npm run typecheck -w frontend",
+    "typecheck:backend": "npm run typecheck -w backend",
+    "typecheck:shared": "npm run typecheck -w shared",
+    "lint": "npm run lint -w frontend",
+    "test:cloud": "tsx --test frontend/tests/cloud-mode.test.ts",
+    "test:migration": "node --test scripts/supabase-migration/tests/upload-historical-pdf.test.mjs scripts/supabase-migration/tests/migration-security.test.mjs",
+    "test:claims": "node --test scripts/firebase-claims/tests/firebase-claims.test.mjs",
+    "build": "npm run build -w frontend",
+    "build:frontend": "npm run build -w frontend",
+    "build:web": "npm run build:web -w frontend",
+    "build:backend": "npm run build -w backend",
+    "build:shared": "npm run build -w shared",
+    "preview": "npm run preview -w frontend",
+    "bootstrap:firestore": "node scripts/firestore-bootstrap/bootstrap-firestore-workspace.mjs",
+    "firebase:claims": "node scripts/firebase-claims/manage-auth-claims.mjs",
+    "firebase:verify-token": "node scripts/firebase-claims/verify-id-token-claims.mjs",
+    "firebase:verify-supabase": "node scripts/firebase-claims/verify-supabase-access.mjs"
   },
   "devDependencies": {
-    "@types/react": "^18.2.64",
-    "@types/react-dom": "^18.2.21",
-    "@types/sql.js": "^1.16.1",
-    "@typescript-eslint/eslint-plugin": "^7.1.1",
-    "@typescript-eslint/parser": "^7.1.1",
-    "@vitejs/plugin-react": "^4.2.1",
-    "autoprefixer": "^10.7.1",
-    "electron": "^30.0.1",
-    "electron-builder": "^24.13.3",
-    "eslint": "^8.57.0",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "postcss": "^8.5.35",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.2.2",
-    "vite": "^5.1.6",
-    "vite-plugin-electron": "^0.28.6",
-    "vite-plugin-electron-renderer": "^0.14.5"
-  },
-  "main": "dist-electron/main.js"
+    "concurrently": "^9.1.2",
+    "supabase": "^3.8.0"
+  }
 }

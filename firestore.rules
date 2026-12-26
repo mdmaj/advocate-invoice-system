@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isActiveAdvocateDeskMember() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/workspaces/advocatedesk/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/workspaces/advocatedesk/members/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/workspaces/advocatedesk/members/$(request.auth.uid)).data.active == true;
+    }
+
+    function isActiveWorkspaceMember(workspaceId) {
+      return workspaceId == 'advocatedesk' && isActiveAdvocateDeskMember();
+    }
+
+    function isAllowedSettingsSection(sectionId) {
+      return sectionId == 'general'
+        || sectionId == 'numbering'
+        || sectionId == 'invoice'
+        || sectionId == 'bank';
+    }
+
+    // Workspace metadata and membership are managed manually in Firebase Console.
+    match /workspaces/{workspaceId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+
+      match /members/{memberUid} {
+        allow read: if isActiveWorkspaceMember(workspaceId) && request.auth.uid == memberUid;
+        allow write: if false;
+      }
+    }
+
+    // Only non-security settings sections are part of the cloud schema.
+    match /workspaces/{workspaceId}/settings/{sectionId} {
+      allow read: if isActiveWorkspaceMember(workspaceId) && isAllowedSettingsSection(sectionId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/advocates/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/companies/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/advocateCompanies/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/invoiceTemplates/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/invoices/{invoiceId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+
+      match /items/{itemId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow write: if false;
+      }
+
+      match /auditLogs/{logId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow write: if false;
+      }
+    }
+
+    match /workspaces/{workspaceId}/expenses/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+
+    match /workspaces/{workspaceId}/invoiceSequences/{docId} {
+      allow read: if isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+    }
+  }
+}

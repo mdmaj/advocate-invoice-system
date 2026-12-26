@@ -1,0 +1,15 @@
+{
+  "name": "advocatedesk-firestore-bootstrap",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Isolated one-time Firestore workspace bootstrap tooling for AdvocateDesk. Not part of application workspaces.",
+  "scripts": {
+    "bootstrap": "node bootstrap-firestore-workspace.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
